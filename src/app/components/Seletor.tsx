@@ -2,11 +2,6 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown } from "lucide-react";
 
-/**
- * Substituto do <select> nativo, no tema do sistema. Aceita as mesmas props usadas no projeto
- * (value, onChange, className, disabled, required, name, id) e os mesmos filhos <option>,
- * então a troca é só o nome da tag. O onChange recebe um evento com `target.value`, como o nativo.
- */
 export interface SeletorProps
   extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onChange" | "value" | "multiple"> {
   value?: string | number;
@@ -24,7 +19,6 @@ interface Opcao {
 const CLASSE_PADRAO =
   "px-4 py-2.5 bg-background rounded-lg border border-border/40 text-foreground text-sm focus:outline-none focus:border-primary/60";
 
-// Classes de largura/posicionamento vão para o contêiner; o resto estiliza o botão.
 const CLASSE_DE_LARGURA = /^(?:[a-z0-9]+:)*(?:w-|min-w-|max-w-|flex-1|flex-auto|flex-none|grow|shrink|basis-|self-|col-span-|order-)/;
 
 function textoDe(no: React.ReactNode): string {
@@ -87,7 +81,6 @@ export function Seletor({
   const classesLargura = classes.filter((c) => CLASSE_DE_LARGURA.test(c));
   const classesBotao = classes.filter((c) => !CLASSE_DE_LARGURA.test(c));
 
-  // Ao abrir, a lista começa no item selecionado
   useEffect(() => {
     if (aberto) setDestaque(indiceSelecionado);
   }, [aberto, indiceSelecionado]);
@@ -97,7 +90,6 @@ export function Seletor({
     document.getElementById(`${baseId}-op-${destaque}`)?.scrollIntoView({ block: "nearest" });
   }, [aberto, destaque, baseId]);
 
-  // Escolher um valor limpa a marcação de campo obrigatório inválido (utils/ValidacaoFormulario)
   useEffect(() => {
     const select = selectOcultoRef.current;
     if (!select) return;
@@ -149,7 +141,6 @@ export function Seletor({
         setAberto(false);
         break;
       default:
-        // Digitar uma letra pula para o próximo item que começa com ela
         if (e.key.length === 1 && /\S/.test(e.key)) {
           const letra = e.key.toLocaleLowerCase("pt-BR");
           for (let n = 1; n <= opcoes.length; n++) {
@@ -173,7 +164,6 @@ export function Seletor({
   return (
     <span data-seletor className={`relative inline-flex align-middle ${classesLargura.join(" ")}`}>
       {(required || name) && (
-        // Mantém o campo no formulário e na validação nativa (mensagem em português)
         <select
           ref={selectOcultoRef}
           aria-hidden="true"

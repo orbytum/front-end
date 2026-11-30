@@ -72,9 +72,7 @@ export function Participantes() {
   return (
     <div className="h-full overflow-auto p-6">
 
-      {/* Barra de Ações */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-        {/* Busca */}
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
@@ -86,7 +84,6 @@ export function Participantes() {
           />
         </div>
 
-        {/* Botão Convidar Participante */}
         {podeConvidar && grupoAtual ? (
           <button
             onClick={() => setModalConvidarAberto(true)}
@@ -232,7 +229,6 @@ export function Participantes() {
             </div>
           )}
 
-          {/* Paginação */}
           {!loading && totalPages > 1 && (
             <div className="px-6 py-4 border-t border-border/30 bg-background/40 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
@@ -262,7 +258,6 @@ export function Participantes() {
         </div>
       )}
 
-      {/* Modal Convidar Membro */}
       {grupoAtual && (
         <ModalConvidarMembro
           isOpen={modalConvidarAberto}

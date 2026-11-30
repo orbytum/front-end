@@ -46,16 +46,13 @@ export function Login() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Toggle de tema */}
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
-      {/* Anéis de órbita de fundo */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-border/15" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full border border-border/10" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] rounded-full border border-border/05" />
-        {/* Partículas flutuantes */}
         {[...Array(8)].map((_, i) => (
           <div
             key={i}
@@ -69,20 +66,17 @@ export function Login() {
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo */}
         <div className="text-center mb-10">
           <h1>
             <LogoOrbytum tamanho={64} comNome vertical classeNome="text-4xl" />
           </h1>
         </div>
 
-        {/* Card */}
         <div className="bg-card rounded-lg p-8 border border-border/30">
           <h2 className="text-foreground text-xl font-semibold mb-2">Login</h2>
           <p className="text-muted-foreground text-sm mb-6">Informe seu email e senha</p>
 
           <form onSubmit={enviarFormulario} className="space-y-5">
-            {/* Usuário */}
             <div>
               <label className="block text-sm text-muted-foreground mb-2 font-normal">E-mail</label>
               <input
@@ -94,7 +88,6 @@ export function Login() {
               />
             </div>
 
-            {/* Senha */}
             <div>
               <label className="block text-sm text-muted-foreground mb-2 font-normal">Senha</label>
               <div className="relative">
@@ -119,7 +112,6 @@ export function Login() {
               <p className="text-[#ef4444] text-sm">{erro}</p>
             )}
 
-            {/* Enviar */}
             <button
               type="submit"
               className="w-full py-3 bg-[#ff8c42] text-white rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2"
@@ -136,7 +128,6 @@ export function Login() {
           </div>
         </div>
 
-        {/* Badges de funções */}
         <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
           {["Administrador", "Líder", "Pesquisador", "Colaborador"].map((funcao) => (
             <span

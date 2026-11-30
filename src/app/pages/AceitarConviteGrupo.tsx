@@ -66,7 +66,6 @@ export function AceitarConviteGrupo() {
         setStatus("visualizacao");
       } catch (err: any) {
         if (!montado) return;
-        // 403: convite pessoal, visível só para a conta do e-mail convidado com sessão iniciada
         if (err instanceof HttpError && err.status === 403) {
           setStatus("restrito");
           setMensagemErro(err.message);
@@ -89,7 +88,6 @@ export function AceitarConviteGrupo() {
   }, [token]);
 
   const irParaLoginERetornar = () => {
-    // Encerra a sessão atual (se houver) para entrar com a conta do e-mail convidado.
     if (estaAutenticado) authService.logout();
     navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`);
   };
@@ -143,7 +141,6 @@ export function AceitarConviteGrupo() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Elementos orbitais de fundo */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-border/15" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-border/10" />
@@ -158,7 +155,6 @@ export function AceitarConviteGrupo() {
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo superior */}
         <div className="text-center mb-8">
           <h1>
             <LogoOrbytum tamanho={52} comNome vertical classeNome="text-3xl" />
@@ -166,7 +162,6 @@ export function AceitarConviteGrupo() {
           <p className="text-muted-foreground text-xs mt-2">Gestão acadêmica orbital</p>
         </div>
 
-        {/* ── CARREGANDO ── */}
         {status === "carregando" && (
           <div className="bg-card rounded-lg p-8 border border-border/30 text-center">
             <Loader2 className="w-10 h-10 text-[#ff8c42] animate-spin mx-auto mb-4" />
@@ -175,7 +170,6 @@ export function AceitarConviteGrupo() {
           </div>
         )}
 
-        {/* ── INVÁLIDO OU EXPIRADO ── */}
         {status === "invalido" && (
           <div className="bg-card rounded-lg p-8 border border-[#ef4444]/20 text-center">
             <div className="w-16 h-16 rounded-full bg-[#ef4444]/10 flex items-center justify-center mx-auto mb-4">
@@ -197,7 +191,6 @@ export function AceitarConviteGrupo() {
           </div>
         )}
 
-        {/* ── CONVITE PESSOAL DE OUTRA CONTA (OU SEM SESSÃO) ── */}
         {status === "restrito" && (
           <div className="bg-card rounded-lg p-8 border border-primary/30 text-center">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
@@ -216,7 +209,6 @@ export function AceitarConviteGrupo() {
           </div>
         )}
 
-        {/* ── JÁ É MEMBRO DO GRUPO ── */}
         {status === "ja_membro" && (
           <div className="bg-card rounded-lg p-8 border border-[#ff8c42]/30 text-center">
             <div className="w-16 h-16 rounded-full bg-[#ff8c42]/10 flex items-center justify-center mx-auto mb-4">
@@ -237,7 +229,6 @@ export function AceitarConviteGrupo() {
           </div>
         )}
 
-        {/* ── SUCESSO ── */}
         {status === "sucesso" && (
           <div className="bg-card rounded-lg p-8 border border-[#10b981]/20 text-center">
             <div className="w-16 h-16 rounded-full bg-[#10b981]/10 flex items-center justify-center mx-auto mb-4">
@@ -258,10 +249,8 @@ export function AceitarConviteGrupo() {
           </div>
         )}
 
-        {/* ── VISUALIZAÇÃO E CONFIRMAÇÃO DO CONVITE ── */}
         {status === "visualizacao" && convite && (
           <div className="bg-card rounded-lg border border-border/30 overflow-hidden shadow-2xl">
-            {/* Cabeçalho do Card */}
             <div className="px-6 pt-6 pb-4 border-b border-border/20">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center shrink-0">
@@ -274,7 +263,6 @@ export function AceitarConviteGrupo() {
               </div>
             </div>
 
-            {/* Conteúdo do Card */}
             <div className="p-6 space-y-5">
               {mensagemErro && (
                 <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">
@@ -283,7 +271,6 @@ export function AceitarConviteGrupo() {
                 </div>
               )}
 
-              {/* Destaque do Nome do Grupo */}
               <div className="p-5 bg-background rounded-lg border border-border/40 text-center">
                 <p className="text-xs uppercase tracking-wider text-[#ff8c42] font-semibold mb-1">
                   Grupo de Pesquisa
@@ -293,7 +280,6 @@ export function AceitarConviteGrupo() {
                 </h3>
               </div>
 
-              {/* Detalhes do Convite */}
               <div className="space-y-2.5 text-sm">
                 {convite.cargo && (
                   <div className="flex items-center justify-between py-2 px-3 bg-background/60 rounded-lg border border-border/20">
@@ -332,7 +318,6 @@ export function AceitarConviteGrupo() {
                 )}
               </div>
 
-              {/* Ações */}
               <div className="pt-2">
                 {estaAutenticado ? (
                   <button

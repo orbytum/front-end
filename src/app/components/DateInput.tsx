@@ -5,7 +5,6 @@ import { Calendar } from "./ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 interface DateInputProps {
-  /** "date": yyyy-MM-dd | "datetime-local": yyyy-MM-ddTHH:mm (mesmo formato dos inputs nativos) */
   type?: "date" | "datetime-local";
   value: string;
   onChange: (value: string) => void;
@@ -14,7 +13,6 @@ interface DateInputProps {
   className?: string;
 }
 
-/** ISO -> exibição (dd/MM/yyyy ou dd/MM/yyyy HH:mm) */
 function paraExibicao(iso: string, comHora: boolean): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
   if (!m) return "";
@@ -22,7 +20,6 @@ function paraExibicao(iso: string, comHora: boolean): string {
   return comHora && m[4] ? `${data} ${m[4]}:${m[5]}` : data;
 }
 
-/** Aplica a máscara a partir dos dígitos digitados. */
 function mascarar(texto: string, comHora: boolean): string {
   const d = texto.replace(/\D/g, "").slice(0, comHora ? 12 : 8);
   let r = d.slice(0, 2);
@@ -33,7 +30,6 @@ function mascarar(texto: string, comHora: boolean): string {
   return r;
 }
 
-/** Texto mascarado completo e válido -> ISO; caso contrário, "". */
 function paraIso(texto: string, comHora: boolean): string {
   const m = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?$/);
   if (!m || (comHora && !m[4])) return "";
@@ -60,7 +56,6 @@ export function DateInput({
   const comHora = type === "datetime-local";
   const [texto, setTexto] = useState(() => paraExibicao(value, comHora));
 
-  // Sincroniza quando o valor muda por fora (ex.: abrir edição, limpar formulário)
   useEffect(() => {
     if (value !== paraIso(texto, comHora)) {
       setTexto(paraExibicao(value, comHora));

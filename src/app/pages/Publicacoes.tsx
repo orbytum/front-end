@@ -70,7 +70,6 @@ export function Publicacoes({
       .catch(() => setParticipantesProjeto([]));
   }, [projetoId, projetoService]);
 
-  // Estados de listagem e filtros
   const [publicacoes, setPublicacoes] = useState<PublicacaoResponse[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [totalElementos, setTotalElementos] = useState(0);
@@ -78,12 +77,10 @@ export function Publicacoes({
   const [paginaAtual, setPaginaAtual] = useState(1);
   const tamanhoPagina = 9;
 
-  // Filtros
   const [termoBusca, setTermoBusca] = useState("");
   const [filtroDataInicio, setFiltroDataInicio] = useState("");
   const [filtroDataFim, setFiltroDataFim] = useState("");
 
-  // Modal de Criação
   const [mostrarModalCriacao, setMostrarModalCriacao] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erroCriacao, setErroCriacao] = useState<string | null>(null);
@@ -97,7 +94,6 @@ export function Publicacoes({
   const [novaDataPublicacao, setNovaDataPublicacao] = useState("");
   const [novoLink, setNovoLink] = useState("");
 
-  // Modal de Edição
   const [publicacaoParaEditar, setPublicacaoParaEditar] =
     useState<PublicacaoResponse | null>(null);
   const [editTitulo, setEditTitulo] = useState("");
@@ -109,15 +105,12 @@ export function Publicacoes({
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [erroEdicao, setErroEdicao] = useState<string | null>(null);
 
-  // Modal de Confirmação de Inativação
   const [publicacaoParaInativar, setPublicacaoParaInativar] =
     useState<PublicacaoResponse | null>(null);
   const [inativando, setInativando] = useState(false);
 
-  // Feedback de sucesso
   const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null);
 
-  // Atualiza novoProjetoId quando projetoId prop mudar
   useEffect(() => {
     if (projetoId) {
       setNovoProjetoId(String(projetoId));
@@ -149,7 +142,6 @@ export function Publicacoes({
       setTotalElementos(response.totalElements);
       setTotalPaginas(response.totalPages);
     } catch {
-      // O erro já é tratado e despachado globalmente pelo BaseService / TratarExcecao
     } finally {
       setCarregando(false);
     }
@@ -253,7 +245,6 @@ export function Publicacoes({
       );
       setTimeout(() => setMensagemSucesso(null), 4000);
 
-      // Limpar formulário e fechar modal
       setNovoTitulo("");
       setNovaDescricao("");
       if (!projetoId) setNovoProjetoId("");
@@ -263,7 +254,6 @@ export function Publicacoes({
       setNovoLink("");
       setMostrarModalCriacao(false);
 
-      // Recarregar lista
       setPaginaAtual(1);
       carregarPublicacoes();
     } catch (err: any) {
@@ -365,7 +355,6 @@ export function Publicacoes({
       window.open(blobUrl, "_blank", "noopener,noreferrer");
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     } catch {
-      // O erro já é tratado globalmente pelo BaseService / TratarExcecao
     }
   };
 
@@ -382,7 +371,6 @@ export function Publicacoes({
       setPublicacaoParaInativar(null);
       carregarPublicacoes();
     } catch {
-      // Tratado globalmente
     } finally {
       setInativando(false);
     }
@@ -415,7 +403,6 @@ export function Publicacoes({
 
   return (
     <div className="space-y-6">
-      {/* Notificação de Sucesso Local */}
       {mensagemSucesso && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 px-4 py-3 rounded-lg flex items-center gap-3 animate-in fade-in">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -468,13 +455,11 @@ export function Publicacoes({
         </div>
       )}
 
-      {/* Barra de Filtros */}
       <form
         onSubmit={handleBuscar}
         className="bg-card rounded-lg p-4 border border-border/30 shadow-xs space-y-4"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          {/* Busca por título */}
           <div className="md:col-span-5 relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
@@ -486,7 +471,6 @@ export function Publicacoes({
             />
           </div>
 
-          {/* Data Início */}
           <div className="md:col-span-3 flex items-center gap-2">
             <span className="text-xs text-muted-foreground whitespace-nowrap font-medium">
               De:
@@ -499,7 +483,6 @@ export function Publicacoes({
             />
           </div>
 
-          {/* Data Fim */}
           <div className="md:col-span-3 flex items-center gap-2">
             <span className="text-xs text-muted-foreground whitespace-nowrap font-medium">
               Até:
@@ -512,7 +495,6 @@ export function Publicacoes({
             />
           </div>
 
-          {/* Botões de Ação */}
           <div className="md:col-span-1 flex items-center gap-2">
             <button
               type="submit"
@@ -538,7 +520,6 @@ export function Publicacoes({
         )}
       </form>
 
-      {/* Lista de Publicações */}
       {carregando ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 text-[#ff8c42] animate-spin" />
@@ -576,7 +557,6 @@ export function Publicacoes({
               className="bg-card rounded-lg p-5 border border-border/30 shadow-xs flex flex-col justify-between hover:border-border/60 transition-all duration-200 group"
             >
               <div>
-                {/* Cabeçalho do Card */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#ff8c42]/10 text-[#ff8c42]">
@@ -612,7 +592,6 @@ export function Publicacoes({
                   )}
                 </div>
 
-                {/* Título & Descrição */}
                 {publicacao.tipo && (
                   <span className="inline-block mb-2 px-2 py-0.5 rounded-md text-xs bg-primary/10 text-primary border border-primary/20">
                     {publicacao.tipo}
@@ -626,7 +605,6 @@ export function Publicacoes({
                 </p>
               </div>
 
-              {/* Rodapé do Card */}
               <div className="pt-3 border-t border-border/20 flex items-center justify-between text-xs text-muted-foreground gap-2">
                 <div className="flex items-center gap-1.5" title={publicacao.dataPublicacao ? "Data da publicação" : "Data de cadastro"}>
                   <Calendar className="w-3.5 h-3.5" />
@@ -663,7 +641,6 @@ export function Publicacoes({
         </div>
       )}
 
-      {/* Paginação */}
       {totalPaginas > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-border/20 text-sm text-muted-foreground">
           <span>
@@ -691,7 +668,6 @@ export function Publicacoes({
         </div>
       )}
 
-      {/* Modal de Criação de Publicação */}
       {mostrarModalCriacao && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-lg bg-card rounded-lg border border-border/30 p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
@@ -799,7 +775,6 @@ export function Publicacoes({
                 />
               </div>
 
-              {/* Projeto Vinculado */}
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Projeto *
@@ -823,7 +798,6 @@ export function Publicacoes({
                 )}
               </div>
 
-              {/* Upload do Arquivo PDF */}
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Arquivo PDF *{" "}
@@ -907,7 +881,6 @@ export function Publicacoes({
         </div>
       )}
 
-      {/* Modal de Edição de Publicação */}
       {publicacaoParaEditar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-lg bg-card rounded-lg border border-border/30 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -1051,7 +1024,6 @@ export function Publicacoes({
         </div>
       )}
 
-      {/* Modal de Confirmação de Inativação */}
       {publicacaoParaInativar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md bg-card rounded-lg border border-border/30 p-6 shadow-2xl space-y-4">

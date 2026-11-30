@@ -18,7 +18,6 @@ export function ProjetoCombobox({
   const [aberto, setAberto] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Fecha o dropdown ao clicar fora
   useEffect(() => {
     function handleClickFora(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
@@ -88,7 +87,6 @@ export function ProjetoCombobox({
 
   return (
     <div className="relative inline-block text-left max-w-full z-10" ref={containerRef}>
-      {/* Botão Principal Trigger */}
       <button
         type="button"
         onClick={() => setAberto(!aberto)}
@@ -115,7 +113,6 @@ export function ProjetoCombobox({
         />
       </button>
 
-      {/* Popover Menu Suspenso */}
       {aberto && (
         <div className="absolute left-0 mt-2 w-80 sm:w-96 origin-top-left rounded-lg bg-card border border-border/60 p-2 shadow-2xl shadow-black/80 z-40 animate-in fade-in-50 zoom-in-95 duration-150">
           <div className="px-3 py-2 border-b border-border/40 mb-1 flex items-center justify-between">

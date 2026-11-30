@@ -8,7 +8,6 @@ export function GrupoCombobox() {
   const [aberto, setAberto] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Fecha dropdown ao clicar fora
   useEffect(() => {
     function handleClickFora(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {

@@ -8,7 +8,6 @@ import {
 } from "../../models/dto/solicitacoes/Solicitacao";
 
 export class SolicitacaoService extends BaseService {
-  /** Todas as solicitações do sistema (exclusivo do administrador). */
   async listarTodas(): Promise<SolicitacaoResponse[]> {
     return this.get("/solicitacoes", {}, z.array(solicitacaoResponseSchema));
   }

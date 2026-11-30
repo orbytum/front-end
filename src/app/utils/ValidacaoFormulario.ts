@@ -8,7 +8,6 @@ function isCampoValidavel(alvo: EventTarget | null): alvo is CampoValidavel {
         || alvo instanceof HTMLTextAreaElement;
 }
 
-/** Traduz o motivo da invalidez nativa do navegador para uma mensagem em português. */
 function mensagemEmPortugues(campo: CampoValidavel): string {
     const v = campo.validity;
     if (v.valueMissing) {
@@ -34,7 +33,6 @@ function mensagemEmPortugues(campo: CampoValidavel): string {
     return "Verifique o valor informado.";
 }
 
-/** Remove a mensagem traduzida e, se o campo já estiver válido, a marcação de erro. */
 function reavaliar(campo: CampoValidavel): void {
     campo.setCustomValidity("");
     if (campo.validity.valid) {
@@ -42,16 +40,10 @@ function reavaliar(campo: CampoValidavel): void {
     }
 }
 
-/**
- * Substitui as mensagens de validação nativas do navegador (que seguem o idioma do navegador,
- * ex.: "Please fill out this field") por mensagens em português e marca o campo inválido com
- * o atributo `data-invalido`, estilizado em `styles/theme.css`. Deve ser instalado uma única vez.
- */
 export function instalarValidacaoEmPortugues(): void {
     document.addEventListener("invalid", (evento) => {
         const campo = evento.target;
         if (!isCampoValidavel(campo)) return;
-        // Limpa uma mensagem anterior para avaliar só a invalidez nativa do valor atual.
         campo.setCustomValidity("");
         if (campo.validity.valid) return;
         campo.setCustomValidity(mensagemEmPortugues(campo));
@@ -63,8 +55,6 @@ export function instalarValidacaoEmPortugues(): void {
     };
     document.addEventListener("input", aoAlterar, true);
     document.addEventListener("change", aoAlterar, true);
-    // Valores alterados por código (ex.: seletores de data) não disparam "input"; ao sair do
-    // campo a mensagem é limpa para não bloquear um envio que já esteja válido.
     document.addEventListener("focusout", (evento) => {
         if (isCampoValidavel(evento.target)) evento.target.setCustomValidity("");
     }, true);

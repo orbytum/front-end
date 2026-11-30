@@ -118,13 +118,11 @@ export function Projetos() {
 
   return (
     <div className="h-full overflow-auto p-6">
-      {/* Cabeçalho */}
       <div className="mb-6">
         <h1 className="text-foreground mb-2">Projetos</h1>
         <p className="text-muted-foreground">Acompanhe o progresso dos projetos dos grupos</p>
       </div>
 
-      {/* Cards de Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-card rounded-lg p-4 border border-border/30">
           <div className="flex items-center justify-between mb-2">
@@ -159,9 +157,7 @@ export function Projetos() {
         </div>
       </div>
 
-      {/* Barra de Ações */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-        {/* Busca */}
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
@@ -173,7 +169,6 @@ export function Projetos() {
           />
         </div>
 
-        {/* Filtro */}
         <Seletor
           value={filtroStatus}
           onChange={(e) => setFiltroStatus(e.target.value)}
@@ -186,14 +181,12 @@ export function Projetos() {
           <option value="Atrasada">Atrasadas</option>
         </Seletor>
 
-        {/* Botão Novo Projeto */}
         <button className="px-6 py-3 bg-[#ff8c42] text-white rounded-lg transition-all duration-300 flex items-center gap-2 font-medium">
           <Plus className="w-5 h-5" />
           <span>Novo Projeto</span>
         </button>
       </div>
 
-      {/* Lista de Projetos */}
       <div className="space-y-4">
         {projetosFiltrados.map((projeto) => (
           <div
@@ -201,7 +194,6 @@ export function Projetos() {
             className="bg-card rounded-lg p-6 border border-border/30 transition-all duration-300"
           >
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-              {/* Informações do Projeto */}
               <div className="flex-1">
                 <div className="flex items-start gap-3 mb-3">
                   {obterIconeStatus(projeto.status)}
@@ -215,7 +207,6 @@ export function Projetos() {
                   </div>
                 </div>
 
-                {/* Barra de Progresso */}
                 <div className="mb-2">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs text-muted-foreground">Progresso</span>
@@ -230,7 +221,6 @@ export function Projetos() {
                 </div>
               </div>
 
-              {/* Metadados do Projeto */}
               <div className="flex flex-wrap lg:flex-col items-start gap-3 lg:items-end">
                 <div className="flex items-center gap-2">
                   <span className={`px-3 py-1 rounded-md text-xs font-medium ${obterCorStatus(projeto.status)}`}>
@@ -249,7 +239,6 @@ export function Projetos() {
         ))}
       </div>
 
-      {/* Estado Vazio */}
       {projetosFiltrados.length === 0 && (
         <div className="text-center py-12 bg-card rounded-lg border border-border/30">
           <FolderKanban className="w-16 h-16 text-muted-foreground mx-auto mb-4" />

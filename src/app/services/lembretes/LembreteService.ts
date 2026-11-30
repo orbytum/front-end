@@ -18,7 +18,6 @@ export class LembreteService extends BaseService {
         params.append("page", String(filtros.page ?? 1));
         params.append("size", String(filtros.size ?? 10));
         if (filtros.tipo) {
-            // A API espera o nome da constante do enum (ex.: REUNIAO), sem acento
             params.append("tipo", filtros.tipo.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase());
         }
         if (filtros.busca && filtros.busca.trim()) {
@@ -71,7 +70,6 @@ export class LembreteService extends BaseService {
         return this.post(`/lembretes/${id}/ata`, formData, {}, lembreteResponseSchema);
     }
 
-    /** Baixa os lembretes do grupo em formato iCalendar (.ics). */
     async exportarIcs(grupoId: number): Promise<Blob> {
         return this.getBlob(`/lembretes/grupo/${grupoId}/ics`);
     }
@@ -81,7 +79,6 @@ export class LembreteService extends BaseService {
         return this.get(`/lembretes/grupo/${grupoId}/assinatura`, {}, assinaturaCalendarioSchema);
     }
 
-    /** Baixa o arquivo de ata da reunião. */
     async baixarAta(id: number): Promise<Blob> {
         return this.getBlob(`/lembretes/${id}/ata`);
     }

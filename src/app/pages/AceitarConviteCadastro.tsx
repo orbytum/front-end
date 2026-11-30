@@ -160,7 +160,6 @@ export function AceitarConviteCadastro() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Background celestial circles */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-border/15" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-border/10" />
@@ -175,7 +174,6 @@ export function AceitarConviteCadastro() {
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo */}
         <div className="text-center mb-8">
           <h1>
             <LogoOrbytum tamanho={52} comNome vertical classeNome="text-3xl" />
@@ -183,7 +181,6 @@ export function AceitarConviteCadastro() {
           <p className="text-muted-foreground text-xs mt-2">Gestão acadêmica orbital</p>
         </div>
 
-        {/* ── INVALID TOKEN ── */}
         {step === "invalid" && (
           <div className="bg-card rounded-lg p-8 border border-[#ef4444]/20 text-center">
             <div className="w-16 h-16 rounded-full bg-[#ef4444]/10 flex items-center justify-center mx-auto mb-4">
@@ -203,7 +200,6 @@ export function AceitarConviteCadastro() {
           </div>
         )}
 
-        {/* ── SUCCESS ── */}
         {step === "success" && (
           <div className="bg-card rounded-lg p-8 border border-[#10b981]/20 text-center">
             <div className="w-16 h-16 rounded-full bg-[#10b981]/10 flex items-center justify-center mx-auto mb-4">
@@ -224,10 +220,8 @@ export function AceitarConviteCadastro() {
           </div>
         )}
 
-        {/* ── FORM ── */}
         {step === "form" && (
           <div className="bg-card rounded-lg border border-border/30 overflow-hidden">
-            {/* Header */}
             <div className="px-6 pt-6 pb-4 border-b border-border/20">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center shrink-0">
@@ -240,7 +234,6 @@ export function AceitarConviteCadastro() {
               </div>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
               {submitError && (
                 <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">
@@ -249,7 +242,6 @@ export function AceitarConviteCadastro() {
                 </div>
               )}
 
-              {/* Nome */}
               <Field label="Nome completo" error={errors.nome} required>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -264,7 +256,6 @@ export function AceitarConviteCadastro() {
                 </div>
               </Field>
 
-              {/* Título */}
               <Field label="Título" error={errors.titulo} required>
                 <div className="relative">
                   <Award className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
@@ -292,7 +283,6 @@ export function AceitarConviteCadastro() {
                 )}
               </Field>
 
-              {/* Telefone */}
               <Field label="Telefone" error={errors.telefone} required>
                 <div className="relative">
                   <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -307,7 +297,6 @@ export function AceitarConviteCadastro() {
                 </div>
               </Field>
 
-              {/* Senha */}
               <Field label="Senha" error={errors.senha} required>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -331,7 +320,6 @@ export function AceitarConviteCadastro() {
                 {form.senha && <PasswordStrength password={form.senha} />}
               </Field>
 
-              {/* Confirmar Senha */}
               <Field label="Confirmar senha" error={errors.confirmarSenha} required>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

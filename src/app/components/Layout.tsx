@@ -30,7 +30,6 @@ import { LogoOrbytum } from "./LogoOrbytum";
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  // Título definido pela própria página (ex.: nome do grupo); sem ele, vale o nome da rota
   const [tituloPagina, setTituloPagina] = useState<string | null>(null);
   const location = useLocation();
   const authService = new AuthService();
@@ -43,12 +42,10 @@ export function Layout() {
   const isAdmin = authService.isAdminOrInitialAdmin();
   const { grupoAtual, semGrupos, carregandoGrupos } = useGrupo();
 
-  // Se for usuário comum e não pertencer a nenhum grupo, renderiza tela explicativa
   if (!isAdmin && semGrupos) {
     return <SemGrupoView />;
   }
 
-  // Se estiver buscando os grupos do usuário comum, exibe tela de carregamento
   if (!isAdmin && carregandoGrupos) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -60,8 +57,6 @@ export function Layout() {
     );
   }
 
-  // Admin tem acesso estrito a Convites de cadastro, Grupos, Solicitações e Recursos Financeiros
-  // Usuários têm acesso estrito ao restante
   const navItems = isAdmin
     ? [
         { path: "/grupos", label: "Grupos de Pesquisa", icon: Users },
@@ -82,7 +77,6 @@ export function Layout() {
         { path: "/solicitacoes", label: "Solicitações", icon: FileText },
       ];
 
-  // Nome da página atual no header: rótulo do menu da rota (ou de uma rota fora do menu)
   const ROTAS_FORA_DO_MENU: { prefixo: string; label: string }[] = [
     { prefixo: "/grupos/", label: "Grupos de Pesquisa" },
     { prefixo: "/participantes", label: "Participantes" },
@@ -100,11 +94,9 @@ export function Layout() {
   return (
     <CabecalhoContext.Provider value={{ definirTitulo: setTituloPagina }}>
     <div className="flex h-full bg-background">
-      {/* Sidebar */}
       <aside
         className={`${ sidebarOpen ? "w-64" : "w-20" } bg-card border-r border-border/30 transition-all duration-300 flex flex-col`}
       >
-        {/* Logo */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-border/30">
           {sidebarOpen && (
             <LogoOrbytum tamanho={30} comNome classeNome="text-xl" />
@@ -121,7 +113,6 @@ export function Layout() {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
           {navItems.map((item) => (
             <NavLink
@@ -150,7 +141,6 @@ export function Layout() {
           ))}
         </nav>
 
-        {/* Footer */}
         <div className="p-4 border-t border-border/30">
           {sidebarOpen ? (
             <div className="text-xs text-muted-foreground text-center">
@@ -163,9 +153,7 @@ export function Layout() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
         <header className="relative z-50 h-16 bg-card/50 backdrop-blur-sm border-b border-border/30 flex items-center justify-between px-6">
           <div className="flex items-center gap-3 min-w-0">
             <h2 className="shrink-0 -mb-2">
@@ -207,7 +195,6 @@ export function Layout() {
           </div>
         </header>
 
-        {/* Page Content */}
         <div className="flex-1 overflow-auto">
           <Outlet />
         </div>

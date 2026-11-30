@@ -9,12 +9,6 @@ import {
 } from "../models/dto/solicitacoes/Solicitacao";
 import { HttpError } from "../utils/HttpError";
 
-/**
- * Recursos financeiros consolidados a partir das solicitações (não há cadastro de orçamento):
- * solicitado = todas; em análise = aguardando o Líder do grupo ou o administrador;
- * aprovado = aprovadas pelo administrador (em andamento, concluídas ou encerradas); rejeitado = rejeitadas.
- */
-
 interface Consolidado {
   chave: string;
   grupo: string;

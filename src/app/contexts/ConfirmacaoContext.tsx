@@ -4,11 +4,8 @@ import { AlertTriangle, HelpCircle } from "lucide-react";
 export interface OpcoesConfirmacao {
   titulo: string;
   mensagem: React.ReactNode;
-  /** Texto do botão de confirmação (padrão: "Confirmar"). */
   textoConfirmar?: string;
-  /** Texto do botão de cancelamento (padrão: "Cancelar"). */
   textoCancelar?: string;
-  /** Ação destrutiva (excluir, remover, revogar…): botão vermelho e foco inicial em "Cancelar". */
   perigo?: boolean;
 }
 
@@ -16,10 +13,6 @@ type Confirmar = (opcoes: OpcoesConfirmacao) => Promise<boolean>;
 
 const ConfirmacaoContext = createContext<Confirmar>(async () => false);
 
-/**
- * Substitui o window.confirm do navegador por um modal no tema do sistema.
- * Uso: `const confirmar = useConfirmacao(); if (!(await confirmar({ ... }))) return;`
- */
 export function useConfirmacao(): Confirmar {
   return useContext(ConfirmacaoContext);
 }

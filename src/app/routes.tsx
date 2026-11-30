@@ -64,7 +64,6 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      // Rotas exclusivas de Usuários Comuns (USER)
       {
         index: true,
         element: (
@@ -138,7 +137,6 @@ export const router = createBrowserRouter([
         ),
       },
 
-      // Rotas exclusivas de Administradores (ADMIN / INITIAL_ADMIN)
       {
         path: "grupos",
         element: (

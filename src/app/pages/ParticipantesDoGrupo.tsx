@@ -42,7 +42,6 @@ export function ParticipantesDoGrupo() {
   const { grupoAtual } = useGrupo();
 
   const [grupo, setGrupo] = useState<GrupoDetalhe | null>(null);
-  // Header: "ORBYTUM / Grupos de Pesquisa / <nome do grupo>"
   useTituloPagina(grupo?.nome ?? null);
   const [participantes, setParticipantes] = useState<ParticipanteResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -234,7 +233,6 @@ export function ParticipantesDoGrupo() {
         </button>
       </div>
 
-      {/* Cards de Métricas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="bg-card rounded-lg p-6 border border-border/30">
           <div className="flex items-center gap-3 mb-2">
@@ -308,7 +306,6 @@ export function ParticipantesDoGrupo() {
           <option value="Colaborador">Colaboradores</option>
         </Seletor>
 
-        {/* Botão Convidar Membro */}
         {podeConvidar ? (
           <button
             onClick={() => setModalConvidarAberto(true)}
@@ -333,7 +330,6 @@ export function ParticipantesDoGrupo() {
         )}
       </div>
 
-      {/* Alertas de Erro */}
       {actionError && (
         <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
@@ -366,7 +362,6 @@ export function ParticipantesDoGrupo() {
         </div>
       )}
 
-      {/* Lista de Participantes */}
       <div className="space-y-4">
         {participantesFiltrados.map((participante) => (
           <div
@@ -473,7 +468,6 @@ export function ParticipantesDoGrupo() {
         </div>
       )}
 
-      {/* Modal Editar Participante */}
       {editModalOpen && editingParticipante && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
@@ -578,7 +572,6 @@ export function ParticipantesDoGrupo() {
         </div>
       )}
 
-      {/* Modal Convidar Membro */}
       <ModalConvidarMembro
         isOpen={modalConvidarAberto}
         onClose={() => {

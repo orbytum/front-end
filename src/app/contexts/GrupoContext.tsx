@@ -64,7 +64,6 @@ export function GrupoProvider({ children }: { children: React.ReactNode }) {
       setMeusGrupos(grupos || []);
 
       if (!grupos || grupos.length === 0) {
-        // Apenas bloqueia se não for administrador
         if (!isAdmin) {
           setSemGrupos(true);
         } else {
@@ -74,7 +73,6 @@ export function GrupoProvider({ children }: { children: React.ReactNode }) {
         sincronizarStorage(null);
       } else {
         setSemGrupos(false);
-        // Verifica se há último grupo salvo no localStorage / sessionStorage
         let grupoParaSelecionar: MeuGrupoResponse | null = null;
         try {
           const salvoStr = localStorage.getItem("grupo_atual") || sessionStorage.getItem("grupo_atual");
@@ -89,7 +87,6 @@ export function GrupoProvider({ children }: { children: React.ReactNode }) {
           grupoParaSelecionar = null;
         }
 
-        // Se não houver ou for inválido, seleciona o primeiro da lista
         if (!grupoParaSelecionar) {
           grupoParaSelecionar = grupos[0];
         }

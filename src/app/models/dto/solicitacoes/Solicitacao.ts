@@ -49,10 +49,8 @@ export const editarSolicitacaoRequestSchema = z.object({
 
 export type EditarSolicitacaoRequest = z.infer<typeof editarSolicitacaoRequestSchema>;
 
-/** Solicitações aprovadas pelo administrador (decisão final), com ou sem uso em curso. */
 export const STATUS_SOLICITACAO_APROVADA: ReadonlySet<string> = new Set(["EM_ANDAMENTO", "CONCLUIDA", "ENCERRADA"]);
 
-/** Solicitações ainda sem decisão: aguardando o Líder do grupo ou o administrador. */
 export const STATUS_SOLICITACAO_EM_ANALISE: ReadonlySet<string> = new Set(["PENDENTE", "AGUARDANDO_ADMINISTRADOR"]);
 
 export const SOLICITACAO_STATUS = [
@@ -75,10 +73,6 @@ export const SolicitacaoStatusLabels: Record<string, string> = {
   REJEITADA: "Rejeitada",
 };
 
-/**
- * Aprovação em duas etapas: o Líder do grupo avalia as pendentes e encaminha ao administrador,
- * que dá a decisão final. Solicitações criadas pelo próprio Líder do grupo já nascem na segunda etapa.
- */
 export function podeAvaliarSolicitacao(
   status: string | null | undefined,
   perfil: { isAdmin: boolean; isLiderGrupo: boolean },

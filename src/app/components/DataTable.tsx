@@ -30,10 +30,8 @@ export interface DataTableProps<T> {
   emptyMessage?: React.ReactNode;
   className?: string;
   onRowClick?: (item: T) => void;
-  // Controlled pagination (optional)
   page?: number;
   onPageChange?: (page: number) => void;
-  // Server-side pagination support (optional)
   totalElements?: number;
   onPageSizeChange?: (size: number) => void;
 }
@@ -129,7 +127,6 @@ export function DataTable<T>({
     <div
       className={`bg-card rounded-lg border border-border/30 overflow-hidden ${className}`}
     >
-      {/* Table Header / Action Bar */}
       {(title || actions) && (
         <div className="p-6 border-b border-border/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {title && typeof title === "string" ? (
@@ -141,7 +138,6 @@ export function DataTable<T>({
         </div>
       )}
 
-      {/* Table Content */}
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -206,7 +202,6 @@ export function DataTable<T>({
         </table>
       </div>
 
-      {/* Pagination Footer */}
       {data.length > 0 && (
         <div className="p-4 border-t border-border/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">

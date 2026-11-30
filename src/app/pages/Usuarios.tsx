@@ -37,7 +37,6 @@ export function Usuarios() {
   const [salvando, setSalvando] = useState(false);
   const [erroForm, setErroForm] = useState("");
 
-  // Pesquisa quando o usuário para de digitar
   useEffect(() => {
     const timer = setTimeout(() => {
       setBuscaAplicada(busca);

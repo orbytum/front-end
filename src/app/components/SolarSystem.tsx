@@ -71,7 +71,6 @@ export function SolarSystem({
       />
 
       <div className="relative w-[820px] h-[820px] flex items-center justify-center">
-        {/* Órbitas com os projetos favoritos */}
         {orbitas.map((orbita, oi) =>
           orbita.projetos.length === 0 ? null : (
             <div
@@ -146,7 +145,6 @@ export function SolarSystem({
         ))}
       </div>
 
-      {/* Carregando */}
       {carregando && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">
@@ -156,7 +154,6 @@ export function SolarSystem({
         </div>
       )}
 
-      {/* Estado vazio */}
       {!carregando && projetos.length === 0 && (
         <div className="absolute bottom-8 right-8 max-w-xs bg-card/80 backdrop-blur-sm p-6 rounded-lg border border-border/30 text-center">
           <Telescope className="w-10 h-10 text-muted-foreground/50 mx-auto mb-3" />

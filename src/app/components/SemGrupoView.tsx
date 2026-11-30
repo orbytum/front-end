@@ -26,16 +26,13 @@ export function SemGrupoView() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Anéis de órbita decorativos */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-border/15" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-border/10" />
       </div>
 
       <div className="w-full max-w-md relative z-10 text-center">
-        {/* Card */}
         <div className="bg-card rounded-lg p-8 border border-border/30 shadow-2xl">
-          {/* Ícone */}
           <div className="w-16 h-16 rounded-lg bg-[#ff8c42]/10 border border-[#ff8c42]/20 flex items-center justify-center mx-auto mb-6 text-[#ff8c42]">
             <Users className="w-8 h-8" />
           </div>

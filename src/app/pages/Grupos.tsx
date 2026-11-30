@@ -226,8 +226,6 @@ export function Grupos() {
     setLiderModalOpen(true);
   };
 
-  // O líder é sempre um usuário já cadastrado, convidado nominalmente por e-mail;
-  // ele passa a liderar o grupo quando aceitar o convite.
   const handleConvidarLider = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedGrupoLider) return;
@@ -439,7 +437,6 @@ export function Grupos() {
 
   return (
     <div className="h-full overflow-auto p-6 space-y-3">
-      {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 empty:hidden">
 
         <div className="flex items-center gap-3">
@@ -470,7 +467,6 @@ export function Grupos() {
         </div>
       </div>
 
-      {/* Cards de Métricas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="bg-card rounded-lg p-6 border border-border/30">
           <div className="flex items-center gap-3 mb-2">
@@ -516,9 +512,7 @@ export function Grupos() {
         </div>
       </div>
 
-      {/* Barra de Filtros */}
       <div className="bg-card rounded-lg p-4 border border-border/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {/* Busca por Nome do Grupo */}
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -540,7 +534,6 @@ export function Grupos() {
           )}
         </div>
 
-        {/* Busca por Usuário/Líder */}
         <div className="flex-1 relative">
           <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -577,7 +570,6 @@ export function Grupos() {
         )}
       </div>
 
-      {/* Alerta de erro de ação (ex: remoção com usuários vinculados) */}
       {actionError && (
         <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
@@ -594,7 +586,6 @@ export function Grupos() {
         </div>
       )}
 
-      {/* Erro de carregamento */}
       {error && (
         <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
@@ -611,7 +602,6 @@ export function Grupos() {
         </div>
       )}
 
-      {/* Tabela de Grupos */}
       <DataTable
         title={
           <div className="flex items-center gap-3">
@@ -660,7 +650,6 @@ export function Grupos() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
-            {/* Modal Header */}
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center">
@@ -684,7 +673,6 @@ export function Grupos() {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="p-6 space-y-4">
               {modalError && (
                 <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">

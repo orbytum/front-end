@@ -156,7 +156,6 @@ export function PainelDeProjetos() {
     carregarMembrosGrupo();
   }, [carregarMembrosGrupo]);
 
-  // Abre o projeto indicado na URL (ex.: clique em um projeto no Dashboard)
   useEffect(() => {
     if (!projetoIdParam || projetos.length === 0) return;
 
@@ -569,7 +568,6 @@ export function PainelDeProjetos() {
 
       {projetoSelecionado ? (
         <div className="space-y-6">
-          {/* Navegação por Abas */}
           <div className="flex border-b border-border/30 gap-1 overflow-x-auto">
             <button
               onClick={() => setAbaAtiva("visao-geral")}
@@ -608,7 +606,6 @@ export function PainelDeProjetos() {
             </button>
           </div>
 
-          {/* Conteúdo da Aba Selecionada */}
           <div>
             {abaAtiva === "publicacoes" && (
               <Publicacoes
@@ -696,7 +693,6 @@ export function PainelDeProjetos() {
           </div>
         </div>
       ) : (
-        /* Estado Vazio de Projeto */
         <div className="text-center py-20 bg-card rounded-lg border border-border/30 p-6 space-y-3">
           <FolderKanban className="w-16 h-16 text-muted-foreground/40 mx-auto" />
           <h3 className="text-foreground font-semibold text-lg">
@@ -720,7 +716,6 @@ export function PainelDeProjetos() {
         </div>
       )}
 
-      {/* Modal de Projeto */}
       {projetoModalAberto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
           <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden max-h-[90vh] flex flex-col">
@@ -881,7 +876,6 @@ export function PainelDeProjetos() {
         </div>
       )}
 
-      {/* Modal de Participantes */}
       {participantesModalAberto && projetoSelecionado && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
           <div className="bg-card rounded-lg w-full max-w-2xl border border-border/40 overflow-hidden max-h-[90vh] flex flex-col">

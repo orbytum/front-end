@@ -25,9 +25,7 @@ export const lembreteResponseSchema = z.object({
     titulo: z.string(),
     descricao: z.string().nullable().optional(),
     tipo: tipoLembreteSchema,
-    // Data/hora da primeira ocorrência (dthInicio do Evento)
     dataHora: z.string(),
-    // Próxima ocorrência calculada pela API (considera a recorrência)
     proximaOcorrencia: z.string().nullable().optional(),
     localizacao: z.string().nullable().optional(),
     link: z.string().nullable().optional(),
@@ -54,7 +52,6 @@ export const lembretePaginadoSchema = z.object({
     totalPages: z.number(),
     currentPage: z.number(),
     pageSize: z.number(),
-    // Total por tipo (chave = rótulo do tipo) considerando a busca, ignorando o filtro de tipo
     totaisPorTipo: z.record(z.string(), z.number()).default({}),
 });
 

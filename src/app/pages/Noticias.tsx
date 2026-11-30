@@ -64,7 +64,6 @@ export function Noticias() {
   const [projetos, setProjetos] = useState<ProjetoResponse[]>([]);
   const [meuUsuarioId, setMeuUsuarioId] = useState<number | null>(null);
 
-  // o próprio id vem de /grupos/meus-grupos (a lista de membros do grupo é restrita ao líder)
   useEffect(() => {
     setMeuUsuarioId(grupoAtual?.usuarioId ?? meusGrupos[0]?.usuarioId ?? null);
   }, [grupoAtual, meusGrupos]);
@@ -332,7 +331,6 @@ export function Noticias() {
       notificarSucesso(`Notícia "${noticia.titulo}" publicada com sucesso.`);
       carregar();
     } catch {
-      // Tratado globalmente
     } finally {
       setProcessandoId(null);
     }
@@ -348,7 +346,6 @@ export function Noticias() {
       setMotivoRejeicao("");
       carregar();
     } catch {
-      // Tratado globalmente
     } finally {
       setRejeitando(false);
     }
@@ -363,7 +360,6 @@ export function Noticias() {
       setNoticiaParaRemover(null);
       carregar();
     } catch {
-      // Tratado globalmente
     } finally {
       setRemovendo(false);
     }
@@ -396,7 +392,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 empty:hidden">
         {podeCriarNoticia && (
           <button
@@ -410,7 +405,6 @@ export function Noticias() {
         )}
       </div>
 
-      {/* Abas */}
       <div className="flex items-center gap-2 border-b border-border/30">
         <button
           onClick={() => setAba("publicadas")}
@@ -442,7 +436,6 @@ export function Noticias() {
         )}
       </div>
 
-      {/* Filtros (somente aba de publicadas) */}
       {aba === "publicadas" && (
         <form
           onSubmit={(e) => {
@@ -552,7 +545,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Lista */}
       {carregandoGrupos || carregando ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -711,7 +703,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Paginação */}
       {totalPaginas > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-border/20 text-sm text-muted-foreground">
           <span>
@@ -737,7 +728,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Modal de Criação / Edição */}
       {modalAberto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-2xl bg-card rounded-lg border border-border/30 p-6 max-h-[90vh] overflow-y-auto">
@@ -940,7 +930,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Modal de Rejeição */}
       {noticiaParaRejeitar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-card rounded-lg border border-border/30 p-6 space-y-4">
@@ -987,7 +976,6 @@ export function Noticias() {
         </div>
       )}
 
-      {/* Modal de Remoção */}
       {noticiaParaRemover && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-card rounded-lg border border-border/30 p-6 space-y-4">

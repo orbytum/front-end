@@ -81,7 +81,6 @@ interface FiltrosAplicadosLembrete {
   projetoId: number | null;
 }
 
-/** Calcula a próxima ocorrência e o status com base nela (e não na data original). */
 function prepararParaExibicao(lembrete: LembreteResponse, agora: Date): LembreteExibicao {
   const proxima = lembrete.proximaOcorrencia
     ? new Date(lembrete.proximaOcorrencia)
@@ -108,10 +107,8 @@ export function Lembretes() {
   const inputAtaRef = useRef<HTMLInputElement>(null);
   const lembreteAtaRef = useRef<number | null>(null);
 
-  // Valor do campo de busca (a requisição só sai depois que o usuário para de digitar)
   const [termoBusca, setTermoBusca] = useState("");
   const [filtroTipo, setFiltroTipo] = useState<"all" | TipoLembrete>("all");
-  // Filtros efetivamente aplicados na última pesquisa
   const [filtrosAplicados, setFiltrosAplicados] = useState<FiltrosAplicadosLembrete>({
     busca: "",
     tipo: "all",
@@ -120,7 +117,6 @@ export function Lembretes() {
   const [projetos, setProjetos] = useState<ProjetoResponse[]>([]);
   const [meuUsuarioId, setMeuUsuarioId] = useState<number | null>(null);
 
-  // o próprio id vem de /grupos/meus-grupos (a lista de membros do grupo é restrita ao líder)
   useEffect(() => {
     setMeuUsuarioId(grupoAtual?.usuarioId ?? meusGrupos[0]?.usuarioId ?? null);
   }, [grupoAtual, meusGrupos]);
@@ -194,7 +190,6 @@ export function Lembretes() {
       setTotalPaginas(resposta.totalPages);
       setTotalElementos(resposta.totalElements);
       setTotaisPorTipo(resposta.totaisPorTipo);
-      // Página deixou de existir (ex.: último item excluído): volta para a última válida
       if (resposta.totalPages > 0 && paginaAtual > resposta.totalPages) {
         setPaginaAtual(resposta.totalPages);
       }
@@ -206,7 +201,6 @@ export function Lembretes() {
     }
   }, [grupoId, lembreteService, filtrosAplicados, paginaAtual]);
 
-  // Trocar de grupo volta para a primeira página
   useEffect(() => {
     setPaginaAtual(1);
   }, [grupoId]);
@@ -218,14 +212,11 @@ export function Lembretes() {
   const atualizarNaLista = (atualizado: LembreteResponse) =>
     setLembretes((atual) => atual.map((l) => (l.id === atualizado.id ? atualizado : l)));
 
-  // Próxima ocorrência calculada a cada carga/alteração da lista
   const exibicao = useMemo(() => {
     const agora = new Date();
     return lembretes.map((l) => prepararParaExibicao(l, agora));
   }, [lembretes]);
 
-  // Filtragem feita pela API; aqui só pesquisamos (novo objeto => nova requisição)
-  // Busca por texto: aguarda o usuário parar de digitar antes de consultar a API
   useEffect(() => {
     const timer = setTimeout(() => {
       setFiltrosAplicados((atual) => {
@@ -237,7 +228,6 @@ export function Lembretes() {
     return () => clearTimeout(timer);
   }, [termoBusca]);
 
-  // Filtro de tipo: consulta imediatamente ao mudar
   const alterarTipo = (tipo: "all" | TipoLembrete) => {
     setFiltroTipo(tipo);
     setPaginaAtual(1);
@@ -327,7 +317,6 @@ export function Lembretes() {
         await lembreteService.criar({ ...dados, grupoId: grupoId! });
       }
       setMostrarModal(false);
-      // A posição na ordem cronológica pode ter mudado: recarrega a página atual
       await carregarLembretes();
     } catch (err) {
       setErroForm(mensagemDeErro(err, "Erro ao salvar lembrete."));
@@ -383,7 +372,6 @@ export function Lembretes() {
   };
 
   const agrupadosPorStatus = SECOES_DE_STATUS.map((secao) => {
-    // A API já devolve em ordem cronológica (próxima ocorrência); mantém a ordem recebida
     const itens = filtrados.filter((l) => l.status === secao.chave);
     return { ...secao, itens };
   });
@@ -391,7 +379,6 @@ export function Lembretes() {
   return (
     <div className="h-full overflow-auto p-6">
 
-      {/* Estatísticas */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {TIPOS_LEMBRETE.map((tipo) => {
           const config = CONFIG_TIPO[tipo];
@@ -410,7 +397,6 @@ export function Lembretes() {
         })}
       </div>
 
-      {/* Ações */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -484,7 +470,6 @@ export function Lembretes() {
         onChange={(e) => enviarAta(e.target.files?.[0])}
       />
 
-      {/* Lista seccionada */}
       <div className="space-y-8">
         {agrupadosPorStatus.map(({ chave, rotulo, cor, itens }) => (
           itens.length > 0 && (
@@ -507,13 +492,11 @@ export function Lembretes() {
                       className={`bg-card rounded-lg p-6 border transition-all duration-300 ${ chave === "Encerrado" ? "border-border/20 opacity-70" : "border-border/30" }`}
                     >
                       <div className="flex items-start gap-4">
-                        {/* Ícone do tipo */}
                         <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${config.fundo}`}>
                           <Icone className={`w-5 h-5 ${config.cor}`} />
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          {/* Cabeçalho */}
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <h3 className="text-foreground font-semibold leading-snug">{lembrete.titulo}</h3>
                             <div className="flex items-center gap-2 shrink-0">
@@ -535,7 +518,6 @@ export function Lembretes() {
 
                           <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{lembrete.descricao}</p>
 
-                          {/* Metadados */}
                           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1.5">
                               <Calendar className="w-3.5 h-3.5" />
@@ -567,7 +549,6 @@ export function Lembretes() {
                             )}
                           </div>
 
-                          {/* Linha de ações */}
                           <div className="flex items-center gap-3 mt-4 flex-wrap">
                             {lembrete.link && (
                               <a
@@ -657,7 +638,6 @@ export function Lembretes() {
         </div>
       )}
 
-      {/* Paginação */}
       {!carregando && totalPaginas > 1 && (
         <div className="flex items-center justify-between mt-8 pt-4 border-t border-border/20 text-sm text-muted-foreground">
           <span>
@@ -683,7 +663,6 @@ export function Lembretes() {
         </div>
       )}
 
-      {/* Confirmação de exclusão */}
       {excluindo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-sm bg-card rounded-lg border border-border/30 p-6">
@@ -711,7 +690,6 @@ export function Lembretes() {
         </div>
       )}
 
-      {/* Modal */}
       {mostrarModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-card rounded-lg border border-border/30 p-6 max-h-[90vh] overflow-y-auto">

@@ -173,7 +173,6 @@ export function Solicitacoes() {
     }
   }, [isAdmin, grupoAtual?.id, solicitacaoService, projetoService]);
 
-  // Solicita o líder do projeto (nos seus projetos) ou o Líder do grupo (em qualquer projeto do grupo).
   const projetosQuePodeSolicitar = isAdmin
     ? []
     : projetos.filter((p) => isLiderGrupo || (usuarioId != null && p.liderProjetoId === usuarioId));
@@ -206,7 +205,6 @@ export function Solicitacoes() {
     return correspondeBusca && correspondeStatus;
   });
 
-  // Mesma regra da tela de Recursos Financeiros: aprovadas pelo administrador
   const totalValorAprovado = solicitacoes
     .filter((s) => STATUS_SOLICITACAO_APROVADA.has(s.status))
     .reduce((soma, s) => soma + (s.valor ?? 0), 0);
@@ -402,7 +400,6 @@ export function Solicitacoes() {
         </div>
       )}
 
-      {/* Indicadores */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
         {[
           { rotulo: "Total", valor: estatisticas.total, icone: <FileText className="w-4 h-4 text-[#4a9eff]" /> },
@@ -421,7 +418,6 @@ export function Solicitacoes() {
         ))}
       </div>
 
-      {/* Busca, filtro e ações */}
       <div className="flex flex-col md:flex-row gap-3 mb-4">
         <div className="flex-1 relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -479,7 +475,6 @@ export function Solicitacoes() {
       {!carregando && (
         <div className="space-y-2">
           {solicitacoesFiltradas.map((solicitacao) => {
-            // Linha de metadados: só o que existe, separado por "·"
             const metadados = [
               solicitacao.usuarioNome && `Por ${solicitacao.usuarioNome}`,
               solicitacao.projetoTitulo,

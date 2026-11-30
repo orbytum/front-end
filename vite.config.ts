@@ -16,11 +16,8 @@ function figmaAssetResolver() {
 }
 
 export default defineConfig(({ mode }) => {
-  // Lê o .env e dá prioridade para variáveis reais do ambiente (Docker Compose / shell).
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
-  // VITE_PROXY_TARGET é o nome usado no .env/docker-compose;
-  // VITE_API_PROXY_TARGET é usado pela suíte de testes E2E (Playwright).
   const proxyTarget =
     env.VITE_PROXY_TARGET || env.VITE_API_PROXY_TARGET || 'http://localhost:18080'
   const allowedHosts = (
@@ -35,14 +32,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       figmaAssetResolver(),
-      // The React and Tailwind plugins are both required for Make, even if
-      // Tailwind is not being actively used – do not remove them
       react(),
       tailwindcss(),
     ],
     resolve: {
       alias: {
-        // Alias @ to the src directory
         '@': path.resolve(__dirname, './src'),
       },
     },
@@ -59,8 +53,6 @@ export default defineConfig(({ mode }) => {
           rewrite: (path) => path.replace(/^\/api/, ''),
         },
       },
-      // HMR através do Cloudflare Tunnel: defina VITE_HMR_HOST=orbytum.luiz-antonio.site no .env.
-      // Sem essa variável o HMR continua funcionando normalmente em localhost:5173.
       hmr: hmrHost
         ? {
             host: hmrHost,
@@ -68,7 +60,6 @@ export default defineConfig(({ mode }) => {
             clientPort: Number(env.VITE_HMR_CLIENT_PORT || 443),
           }
         : undefined,
-      // Necessário apenas em Docker Desktop (Mac/Windows): VITE_USE_POLLING=true
       watch: env.VITE_USE_POLLING === 'true' ? { usePolling: true } : undefined,
     },
 
@@ -78,7 +69,6 @@ export default defineConfig(({ mode }) => {
       allowedHosts,
     },
 
-    // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
     assetsInclude: ['**/*.svg', '**/*.csv'],
   }
 })

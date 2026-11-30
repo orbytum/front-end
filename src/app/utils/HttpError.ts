@@ -1,6 +1,5 @@
 import { ErroResponse } from "../models/dto/ErroResponse";
 
-/** Mensagens exibidas quando a API responde com erro sem corpo (ex.: 403 vazio). */
 const MENSAGENS_PADRAO: Record<number, string> = {
     400: "Não foi possível processar a requisição. Verifique os dados informados.",
     401: "Sua sessão expirou. Faça login novamente.",
@@ -19,7 +18,6 @@ export class HttpError extends Error {
         this.name = "HttpError";
     }
 
-    /** Mensagem para o usuário: a enviada pela API ou uma genérica, sem expor o código HTTP. */
     private static mensagemPara(status: number, response: ErroResponse | null): string {
         const mensagem = response?.mensagem?.trim();
         if (mensagem) {

@@ -387,7 +387,6 @@ export function Calendario() {
 
   return (
     <div className="h-full overflow-auto p-6">
-      {/* Cabeçalho */}
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden">
 
         <div className="flex items-center gap-2">
@@ -487,7 +486,6 @@ export function Calendario() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Calendário */}
         <div className="xl:col-span-2">
           <div className="bg-card rounded-lg border border-border/30 overflow-hidden">
             <div className="p-6 border-b border-border/30 flex items-center justify-between gap-3">
@@ -520,7 +518,6 @@ export function Calendario() {
               </div>
             </div>
 
-            {/* Legenda */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 pt-4">
               <span className="flex items-center gap-1.5 text-xs text-[#ff8c42]">
                 <span className="w-2 h-2 rounded-full bg-current" />

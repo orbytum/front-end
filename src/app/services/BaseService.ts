@@ -40,7 +40,6 @@ export class BaseService {
 
 
 
-// #region Metódos privados
     private setBaseUrl(baseUrl: string | null = null): HttpRequest {
         if (baseUrl === null) {
             baseUrl = import.meta.env.VITE_BASE_URL || '/api';
@@ -48,5 +47,4 @@ export class BaseService {
         this.httpRequest = new HttpRequest(baseUrl!);
         return this.httpRequest;
     }
-// #endregion
 }

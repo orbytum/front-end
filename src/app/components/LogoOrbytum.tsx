@@ -1,22 +1,13 @@
 import { useId } from "react";
 
 interface LogoOrbytumProps {
-  /** Lado do símbolo em pixels. */
   tamanho?: number;
-  /** Exibe o nome "orbytum" ao lado (ou abaixo, se `vertical`). */
   comNome?: boolean;
-  /** Símbolo acima do nome (telas de login e convite). */
   vertical?: boolean;
-  /** Classes do nome (tamanho da fonte etc.). A cor segue o tema (text-foreground). */
   classeNome?: string;
   className?: string;
 }
 
-/**
- * Marca do Orbytum: anel (o "O" e a órbita) com um satélite e um vão no anel.
- * O símbolo é desenhado em SVG inline para usar a cor de marca e o nome é texto com a fonte
- * da marca (Space Grotesk), acompanhando o tema. Arquivos da marca: public/brand/.
- */
 export function LogoOrbytum({
   tamanho = 32,
   comNome = false,
@@ -24,7 +15,6 @@ export function LogoOrbytum({
   classeNome = "text-lg",
   className = "",
 }: LogoOrbytumProps) {
-  // id único por instância: a máscara do vão não pode colidir com outra logo na mesma página
   const mascaraId = `orbytum-vao-${useId().replace(/:/g, "")}`;
 
   const simbolo = (

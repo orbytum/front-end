@@ -11,7 +11,6 @@ import { ProjetoResponse, projetoEstaAberto } from "../models/dto/projetos/Proje
 import { nivelEhLider } from "../models/dto/NivelMembro";
 import { ocorrenciasNoIntervalo } from "../utils/Recorrencia";
 
-/** Status de atividade que ainda dependem do responsável ("a fazer"). */
 const STATUS_TAREFA_PENDENTE = new Set(["PENDENTE", "EM_ANDAMENTO"]);
 
 interface Resumo {
@@ -91,7 +90,6 @@ export function Dashboard() {
     }
   }, [grupoAtual?.id, projetoService, authService, veTodosOsDestaques]);
 
-  // Resumo dos cards: cada fonte é independente, então a falha de uma não zera as outras.
   const carregarResumo = useCallback(async () => {
     if (!grupoAtual?.id) {
       setResumo(RESUMO_VAZIO);
@@ -114,7 +112,6 @@ export function Dashboard() {
     }
 
     if (atividades.status === "fulfilled") {
-      // Tarefas de todos os projetos do grupo a que o usuário tem acesso (a API já filtra), de qualquer responsável
       const pendentes = atividades.value.filter(
         (a) => a.isAtivo !== false && STATUS_TAREFA_PENDENTE.has(a.status.toUpperCase())
       );
@@ -193,7 +190,6 @@ export function Dashboard() {
 
   return (
     <div className="h-full flex flex-col">
-      {/* Boas-vindas e resumo do usuário no grupo atual */}
       <section className="px-6 pt-6 pb-2 space-y-5">
         <div>
           <h1 className="font-marca text-3xl font-bold text-foreground tracking-tight">
@@ -239,7 +235,6 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* Visualização em sistema solar dos projetos favoritos */}
       <div className="flex-1 min-h-0">
         <SolarSystem
           projetos={favoritos}

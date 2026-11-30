@@ -150,14 +150,12 @@ export function CadastrarAdminInicial() {
 
   return (
     <div className="min-h-screen bg-[#121212] flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Background Orbit Rings */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-[#2e2e2e]/15" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full border border-[#2e2e2e]/10" />
       </div>
 
       <div className="w-full max-w-lg relative z-10">
-        {/* Logo */}
         <div className="text-center mb-8">
           <h1>
             <LogoOrbytum tamanho={64} comNome vertical classeNome="text-4xl text-white!" />
@@ -165,7 +163,6 @@ export function CadastrarAdminInicial() {
           <p className="text-[#9e9e9e] text-sm mt-1">Configuração Inicial do Sistema</p>
         </div>
 
-        {/* Card */}
         <div className="bg-[#1e1e1e] rounded-lg p-8 border border-[#2e2e2e]/30 shadow-2xl">
           <div className="mb-6 border-b border-[#2e2e2e]/40 pb-4">
             <h2 className="text-white text-xl font-semibold flex items-center gap-2">
@@ -178,7 +175,6 @@ export function CadastrarAdminInicial() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Nome Completo */}
             <div>
               <label className="block text-xs font-medium text-[#9e9e9e] mb-1.5 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#ff8c42]" />
@@ -196,7 +192,6 @@ export function CadastrarAdminInicial() {
               )}
             </div>
 
-            {/* E-mail */}
             <div>
               <label className="block text-xs font-medium text-[#9e9e9e] mb-1.5 flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-[#ff8c42]" />
@@ -214,7 +209,6 @@ export function CadastrarAdminInicial() {
               )}
             </div>
 
-            {/* Telefone */}
             <div>
               <label className="block text-xs font-medium text-[#9e9e9e] mb-1.5 flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-[#ff8c42]" />
@@ -232,7 +226,6 @@ export function CadastrarAdminInicial() {
               )}
             </div>
 
-            {/* Senha e Confirmação */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-[#9e9e9e] mb-1.5 flex items-center gap-1.5">
@@ -293,7 +286,6 @@ export function CadastrarAdminInicial() {
               </div>
             )}
 
-            {/* Enviar */}
             <button
               type="submit"
               disabled={loading}

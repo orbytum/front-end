@@ -365,7 +365,6 @@ export function GestaoConvitesCadastro() {
 
   return (
     <div className="h-full overflow-auto p-6 space-y-3">
-      {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 empty:hidden">
 
         <div className="flex items-center gap-3">
@@ -493,7 +492,6 @@ export function GestaoConvitesCadastro() {
           )}
         </div>
 
-        {/* Filtro por Status (Combobox) e Limpeza */}
         <div className="flex items-center gap-3 flex-wrap">
           <div className="relative min-w-[230px]">
             <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
@@ -532,7 +530,6 @@ export function GestaoConvitesCadastro() {
         </div>
       </div>
 
-      {/* Erro de carregamento */}
       {error && (
         <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
@@ -548,7 +545,6 @@ export function GestaoConvitesCadastro() {
         </div>
       )}
 
-      {/* Tabela de Convites */}
       <DataTable
         title={
           <div className="flex items-center gap-3">
@@ -593,11 +589,9 @@ export function GestaoConvitesCadastro() {
         }
       />
 
-      {/* Modal / Diálogo para Gerar Novo Convite */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
-            {/* Modal Header */}
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center">
@@ -621,7 +615,6 @@ export function GestaoConvitesCadastro() {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="p-6 space-y-4">
               {modalError && (
                 <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">

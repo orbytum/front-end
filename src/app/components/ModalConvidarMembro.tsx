@@ -27,16 +27,13 @@ export function ModalConvidarMembro({
   const [erro, setErro] = useState("");
   const [sucessoMsg, setSucessoMsg] = useState("");
 
-  // O cargo é derivado do perfil de acesso pela API
   const [nivelConvidado, setNivelConvidado] = useState<NivelMembro>("PESQUISADOR");
 
-  // Estado para Link
   const [linkGerado, setLinkGerado] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [diasValidadeLink, setDiasValidadeLink] = useState<number>(7);
   const [limiteUsoLink, setLimiteUsoLink] = useState<number>(5);
 
-  // Estado para E-mail
   const [emailsInput, setEmailsInput] = useState("");
   const [diasValidadeEmail, setDiasValidadeEmail] = useState<number>(7);
 
@@ -157,7 +154,6 @@ export function ModalConvidarMembro({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-card border border-border/50 rounded-lg w-full max-w-lg overflow-hidden shadow-2xl">
-        {/* Header */}
         <div className="px-6 py-5 border-b border-border/40 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
@@ -176,7 +172,6 @@ export function ModalConvidarMembro({
           </button>
         </div>
 
-        {/* Abas */}
         <div className="flex border-b border-border/40 bg-background/50 p-1.5 gap-1 mx-6 mt-5 rounded-lg border">
           <button
             type="button"
@@ -212,7 +207,6 @@ export function ModalConvidarMembro({
           </button>
         </div>
 
-        {/* Conteúdo */}
         <div className="p-6 space-y-4">
           {erro && (
             <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/20 rounded-lg text-[#ef4444] text-xs">
@@ -226,7 +220,6 @@ export function ModalConvidarMembro({
             </div>
           )}
 
-          {/* Seleção de Perfil de acesso */}
           <div>
             <label className="block text-xs text-muted-foreground mb-1.5 font-medium">
               Perfil de acesso do convidado *

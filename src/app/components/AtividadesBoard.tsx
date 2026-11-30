@@ -55,7 +55,6 @@ interface AtividadesBoardProps {
   nivel: NivelMembro | null;
   isAdmin?: boolean;
   onProjetoAtualizado?: (projeto: ProjetoResponse) => void;
-  /** Chamado junto com o recarregamento das atividades (ex.: a página recarrega a lista de projetos). */
   onRecarregar?: () => void;
 }
 
@@ -149,7 +148,6 @@ function formatarData(iso?: string | null): string {
   return data.toLocaleDateString("pt-BR");
 }
 
-/** No card o título é resumido; o completo aparece ao passar o mouse e no modal de detalhes. */
 const LIMITE_TITULO_CARD = 40;
 
 function resumirTitulo(titulo: string): string {
@@ -196,16 +194,13 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
   const [atividadeParaRejeitar, setAtividadeParaRejeitar] = useState<AtividadeResponse | null>(null);
   const [motivoRejeicao, setMotivoRejeicao] = useState("");
   const [rejeitando, setRejeitando] = useState(false);
-  // Modal de detalhes: guarda só o id, para refletir as atualizações da lista
   const [detalheId, setDetalheId] = useState<number | null>(null);
   const detalhe = detalheId != null ? atividades.find((a) => a.id === detalheId) ?? null : null;
 
-  // Trocar de projeto fecha os detalhes
   useEffect(() => {
     setDetalheId(null);
   }, [projeto?.id]);
 
-  // Esc fecha os detalhes, exceto quando há um modal de confirmação por cima (ele trata o próprio Esc)
   useEffect(() => {
     if (detalheId == null) return;
     const aoTeclar = (e: KeyboardEvent) => {
@@ -235,7 +230,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
 
   const permissoesDe = (atividade: AtividadeResponse) => {
     const proximo = proximoStatusAtividade(atividade.status);
-    // o pesquisador conclui sozinho; só encerrar exige o líder do grupo ou do projeto
     const exigeCoordenacao = proximo === "ENCERRADA";
     const podeAvancar = !!proximo && podeMoverStatus && (!exigeCoordenacao || podeGerenciar);
     const emAprovacao = atividade.status?.toUpperCase() === "AGUARDANDO_APROVACAO";
@@ -258,7 +252,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
       const lista = await projetoService.listarParticipantes(projeto.id);
       setParticipantes(lista);
     } catch {
-      // Mantém a lista atual para não bloquear o preenchimento do formulário.
     } finally {
       setCarregandoResponsaveis(false);
     }
@@ -332,7 +325,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
     setFormError("");
     setModalAberto(true);
 
-    // Recarrega as listas para refletir participantes/membros alterados recentemente.
     void carregarParticipantes();
     void carregarMembrosGrupo();
   };
@@ -348,7 +340,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
     setFormError("");
     setModalAberto(true);
 
-    // Recarrega as listas para refletir participantes/membros alterados recentemente.
     void carregarParticipantes();
     void carregarMembrosGrupo();
   };
@@ -395,7 +386,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
           dthPrazo: formPrazo,
         });
         setAtividades((prev) => [...prev, criada]);
-        // A API muda o projeto Planejado para Em Andamento ao receber uma atividade
         if (projeto.status?.toUpperCase() === "PLANEJADO") {
           projetoService
             .buscarProjetoPorId(projeto.id)
@@ -536,7 +526,6 @@ export function AtividadesBoard({ projeto, nivel, isAdmin = false, onProjetoAtua
   const atrasadas = atividades.filter((a) => a.isAtrasada).length;
   const abertas = atividades.filter((a) => atividadeEstaAberta(a.status)).length;
 
-  // impedimentos podem ir para qualquer membro do grupo, mas só o líder do grupo enxerga essa lista
   const responsaveis =
     (editando?.atividadePaiId || modoImpedimento) && membrosGrupo.length > 0 ? membrosGrupo : participantes;
 

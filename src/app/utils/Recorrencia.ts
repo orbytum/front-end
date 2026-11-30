@@ -11,11 +11,6 @@ function somarMeses(base: Date, meses: number): Date {
     return resultado;
 }
 
-/**
- * Retorna a próxima ocorrência (>= agora) de um evento. Para eventos sem recorrência
- * ou ainda no futuro, devolve a própria data base. Eventos recorrentes nunca terminam,
- * então sempre resultam numa data futura.
- */
 export function proximaOcorrencia(
     dataBase: Date,
     recorrencia: TipoRecorrencia | null | undefined,
@@ -31,7 +26,6 @@ export function proximaOcorrencia(
             const passo = (recorrencia === "Diária" ? 1 : 7) * MS_DIA;
             const k = Math.ceil((agora.getTime() - dataBase.getTime()) / passo);
             const dias = k * (recorrencia === "Diária" ? 1 : 7);
-            // Soma em dias de calendário para respeitar horário de verão
             const candidata = new Date(dataBase);
             candidata.setDate(candidata.getDate() + dias);
             return candidata;
@@ -109,10 +103,6 @@ function indiceInicial(
     }
 }
 
-/**
- * Expande as ocorrências de um lembrete dentro do intervalo informado.
- * Útil para exibir eventos recorrentes no calendário.
- */
 export function ocorrenciasNoIntervalo(
     dataBase: Date,
     recorrencia: TipoRecorrencia | null | undefined,
@@ -132,7 +122,6 @@ export function ocorrenciasNoIntervalo(
     const ocorrencias: Date[] = [];
     let indice = indiceInicial(dataBase, recorrencia, inicio);
 
-    // Limite de segurança para recorrências muito antigas ou intervalos muito longos.
     for (let iteracoes = 0; iteracoes < 1000; iteracoes += 1) {
         const ocorrencia = ocorrenciaPorIndice(dataBase, recorrencia, indice);
         if (ocorrencia.getTime() > fim.getTime()) {

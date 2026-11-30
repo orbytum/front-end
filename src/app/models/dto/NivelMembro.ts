@@ -22,7 +22,6 @@ export function nivelEhColaborador(nivel?: NivelMembro | null): boolean {
     return nivel === "COLABORADOR";
 }
 
-/** Perfil com permissão de escrita no escopo do grupo/projeto. */
 export function nivelPodeEscrever(nivel?: NivelMembro | null): boolean {
     return !!nivel && nivel !== "COLABORADOR";
 }

@@ -59,7 +59,6 @@ export class HttpRequest {
         });
     }
 
-    /** Baixa o corpo da resposta como Blob (ex.: arquivos .ics, PDFs). */
     public async getBlob(url: string, headers: Record<string, string> = {}, baseUrl: string = this.baseUrl): Promise<Blob> {
         const response = await this.executarRequisicao(`${baseUrl}${url}`, {
             method: 'GET',
@@ -68,10 +67,6 @@ export class HttpRequest {
         return this.validarRespostaBlob(response);
     }
 
-    /**
-     * Busca uma URL absoluta externa e retorna o corpo como texto puro.
-     * Não anexa o token JWT nem o baseUrl da API (uso para leitura de páginas externas).
-     */
     public async getExternalText(url: string): Promise<string> {
         const response = await fetch(url, { method: 'GET' });
         if (!response.ok) {
