@@ -1,0 +1,112 @@
+name: orbytum
+
+# Sobe a stack completa: PostgreSQL + API (Spring Boot) + front-end (nginx).
+#
+# Uso:
+#   docker compose up -d --build
+#
+# O front-end (build estático servido por nginx) fica em http://localhost:5173
+# e a API em http://localhost:18080.
+#
+# As chamadas do navegador vão para /api e o nginx encaminha para o container da
+# API, então não existe CORS nem URL fixa de "localhost" dentro do bundle.
+#
+# Portas do host: 5173 (front) e 18080 (API, pois 8080 pode estar ocupado).
+# O PostgreSQL não publica porta no host; 5432/5433 do servidor não são afetados.
+#
+# Cloudflare Tunnel: aponte o túnel para http://localhost:5173.
+
+# Limita o tamanho dos logs em disco (evita crescimento indefinido).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${DB_NAME:-admin}
+      POSTGRES_USER: ${DB_USERNAME:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-admin} -d ${DB_NAME:-admin}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      # O repositório da API deve estar ao lado deste (../api).
+      # Para outro caminho, defina API_CONTEXT no .env.
+      context: ${API_CONTEXT:-../api}
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-admin}
+      DB_USERNAME: ${DB_USERNAME:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no arquivo .env (veja .env.example)}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      # Conta criada automaticamente apenas quando o banco está vazio.
+      ORBYTUM_INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin.inicial@orbytum.com}
+      ORBYTUM_INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-AdminInit@123}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-smtp.gmail.com}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      FRONT_END_URL: ${FRONT_END_URL:-http://localhost:5173}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:${API_HOST_PORT:-18080}}
+      AWS_REGION: ${AWS_REGION:-sa-east-1}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-auto}
+      STORAGE_FALLBACK_ENABLED: ${STORAGE_FALLBACK_ENABLED:-true}
+      STORAGE_MAX_FILE_SIZE_BYTES: ${STORAGE_MAX_FILE_SIZE_BYTES:-20971520}
+    ports:
+      # 8080 do host pode estar ocupado; a API é publicada em 18080.
+      # Internamente ela continua em 8080 (o proxy usa http://api:8080).
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-18080}:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # O bundle chama a API sempre em /api (proxy do nginx).
+        VITE_BASE_URL: ${VITE_BASE_URL:-/api}
+    image: orbytum-web:${WEB_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      # nginx escuta na 80 dentro do container.
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-5173}:80"
+    # O nginx não precisa escrever na imagem: só nos diretórios voláteis abaixo.
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:size=32m
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  postgres_data:

@@ -18,18 +18,21 @@ import {
   Clock,
   UserCheck,
   Pencil,
-  UserPlus,
 } from "lucide-react";
 import { DataTable, Column } from "../components/DataTable";
 import { GrupoService } from "../services/grupos/GrupoService";
+import { ConviteService } from "../services/convites/ConviteService";
 import { AuthService } from "../services/auth/AuthService";
 import { HttpError } from "../utils/HttpError";
 import { GrupoDetalhe } from "../models/dto/grupos/GrupoDetalhe";
 import { GrupoPaginadoResponse } from "../models/dto/grupos/ListarGrupos";
+import { useConfirmacao } from "../contexts/ConfirmacaoContext";
 
 export function Grupos() {
+  const confirmar = useConfirmacao();
   const navigate = useNavigate();
   const grupoService = new GrupoService();
+  const conviteService = new ConviteService();
   const authService = new AuthService();
 
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
@@ -53,13 +56,11 @@ export function Grupos() {
 
   const [liderModalOpen, setLiderModalOpen] = useState(false);
   const [selectedGrupoLider, setSelectedGrupoLider] = useState<GrupoDetalhe | null>(null);
-  const [liderNome, setLiderNome] = useState("");
   const [liderEmail, setLiderEmail] = useState("");
-  const [liderTelefone, setLiderTelefone] = useState("");
-  const [liderTitulo, setLiderTitulo] = useState("");
-  const [liderSenha, setLiderSenha] = useState("");
-  const [cadastrandoLider, setCadastrandoLider] = useState(false);
+  const [liderDiasValidade, setLiderDiasValidade] = useState<number>(7);
+  const [convidandoLider, setConvidandoLider] = useState(false);
   const [liderError, setLiderError] = useState("");
+  const [liderSucesso, setLiderSucesso] = useState("");
 
   const [paginatedData, setPaginatedData] = useState<GrupoPaginadoResponse>({
     items: [],
@@ -155,9 +156,13 @@ export function Grupos() {
 
   const handleDelete = async (grupo: GrupoDetalhe) => {
     setActionError("");
-    if (!window.confirm(`Deseja realmente remover o grupo "${grupo.nome}"?`)) {
-      return;
-    }
+    const confirmado = await confirmar({
+      titulo: "Remover grupo",
+      mensagem: `Deseja realmente remover o grupo "${grupo.nome}"?`,
+      textoConfirmar: "Remover",
+      perigo: true,
+    });
+    if (!confirmado) return;
 
     setDeletingId(grupo.id);
     try {
@@ -212,42 +217,46 @@ export function Grupos() {
     }
   };
 
-  const handleOpenCadastrarLider = (grupo: GrupoDetalhe) => {
+  const handleOpenConvidarLider = (grupo: GrupoDetalhe) => {
     setSelectedGrupoLider(grupo);
-    setLiderNome("");
     setLiderEmail("");
-    setLiderTelefone("");
-    setLiderTitulo("");
-    setLiderSenha("");
+    setLiderDiasValidade(7);
     setLiderError("");
+    setLiderSucesso("");
     setLiderModalOpen(true);
   };
 
-  const handleCadastrarLider = async (e: React.FormEvent) => {
+  // O líder é sempre um usuário já cadastrado, convidado nominalmente por e-mail;
+  // ele passa a liderar o grupo quando aceitar o convite.
+  const handleConvidarLider = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedGrupoLider) return;
 
-    setCadastrandoLider(true);
+    setConvidandoLider(true);
     setLiderError("");
+    setLiderSucesso("");
     try {
-      await grupoService.cadastrarLider(selectedGrupoLider.id, {
-        nome: liderNome.trim(),
-        email: liderEmail.trim(),
-        telefone: liderTelefone.trim(),
-        titulo: liderTitulo.trim(),
-        senha: liderSenha,
+      const email = liderEmail.trim();
+      await conviteService.enviarConviteGrupo({
+        idGrupo: selectedGrupoLider.id,
+        email,
+        diasValidade: liderDiasValidade || 7,
+        nivel: "LIDER",
       });
-      setLiderModalOpen(false);
-      setSelectedGrupoLider(null);
-      carregarGrupos();
+      setLiderSucesso(`Convite enviado para ${email}. O líder será vinculado ao grupo quando aceitar o convite.`);
+      setLiderEmail("");
     } catch (err) {
       if (err instanceof HttpError) {
-        setLiderError(err.response?.mensagem || err.message);
+        setLiderError(
+          err.status === 404
+            ? "Não há usuário cadastrado com este e-mail. O convite de líder é enviado apenas a usuários já cadastrados."
+            : err.response?.mensagem || err.message
+        );
       } else {
-        setLiderError("Erro ao cadastrar o líder. Tente novamente.");
+        setLiderError("Erro ao enviar o convite. Tente novamente.");
       }
     } finally {
-      setCadastrandoLider(false);
+      setConvidandoLider(false);
     }
   };
 
@@ -262,7 +271,7 @@ export function Grupos() {
   if (!isAdmin) {
     return (
       <div className="h-full flex items-center justify-center p-6">
-        <div className="bg-card rounded-2xl p-8 max-w-md w-full border border-[#ef4444]/30 text-center">
+        <div className="bg-card rounded-lg p-8 max-w-md w-full border border-[#ef4444]/30 text-center">
           <div className="w-16 h-16 rounded-full bg-[#ef4444]/10 flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-8 h-8 text-[#ef4444]" />
           </div>
@@ -272,7 +281,7 @@ export function Grupos() {
           </p>
           <button
             onClick={() => navigate("/login")}
-            className="w-full py-2.5 bg-background rounded-xl border border-border/40 text-foreground hover:border-[#ff8c42]/60 transition-colors text-sm font-medium cursor-pointer"
+            className="w-full py-2.5 bg-background rounded-lg border border-border/40 text-foreground hover:border-[#ff8c42]/60 transition-colors text-sm font-medium cursor-pointer"
           >
             Fazer login com outra conta
           </button>
@@ -288,7 +297,7 @@ export function Grupos() {
       align: "left",
       render: (g) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-background border border-border/40 flex items-center justify-center text-[#ff8c42] shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-background border border-border/40 flex items-center justify-center text-[#ff8c42] shrink-0">
             <Users className="w-4 h-4" />
           </div>
           <div>
@@ -325,13 +334,13 @@ export function Grupos() {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleOpenCadastrarLider(g);
+                    handleOpenConvidarLider(g);
                   }}
                   disabled={!g.isAtivo}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ff8c42]/10 hover:bg-[#ff8c42]/20 border border-[#ff8c42]/30 text-[#ff8c42] text-xs font-medium transition-colors cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-xs font-medium transition-colors cursor-pointer disabled:opacity-40"
                 >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Cadastrar Líder</span>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Convidar Líder</span>
                 </button>
               </div>
             )}
@@ -365,7 +374,7 @@ export function Grupos() {
       align: "center",
       render: (g) => (
         <span
-          className={`px-3 py-1 rounded-full text-xs font-medium border inline-flex items-center gap-1.5 ${g.isAtivo
+          className={`px-3 py-1 rounded-md text-xs font-medium border inline-flex items-center gap-1.5 ${g.isAtivo
             ? "bg-[#10b981]/15 text-[#10b981] border-[#10b981]/30"
             : "bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30"
             }`}
@@ -429,28 +438,11 @@ export function Grupos() {
   ];
 
   return (
-    <div className="h-full overflow-auto p-6 space-y-6">
+    <div className="h-full overflow-auto p-6 space-y-3">
       {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-foreground text-2xl font-bold mb-1">
-            Gestão de Grupos de Pesquisa
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Cadastre novos grupos, envie convites para líderes e acompanhe a equipe
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 empty:hidden">
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={carregarGrupos}
-            disabled={loading}
-            className="p-2.5 bg-card hover:bg-border/30 border border-border/40 rounded-xl text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            title="Recarregar lista"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
 
           <button
             type="button"
@@ -461,19 +453,28 @@ export function Grupos() {
               setNome("");
               setEmailLider("");
             }}
-            className="px-4 py-2.5 bg-[#ff8c42] text-white rounded-xl font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 bg-[#ff8c42] text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Grupo</span>
+          </button>
+          <button
+            type="button"
+            onClick={carregarGrupos}
+            disabled={loading}
+            className="p-2.5 bg-card hover:bg-border/30 border border-border/40 rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            title="Recarregar lista"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* Cards de Métricas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-card rounded-2xl p-6 border border-border/30">
+        <div className="bg-card rounded-lg p-6 border border-border/30">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-[#4a9eff] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#4a9eff] flex items-center justify-center">
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -484,9 +485,9 @@ export function Grupos() {
           <span className="text-xs text-muted-foreground">Grupos cadastrados no sistema</span>
         </div>
 
-        <div className="bg-card rounded-2xl p-6 border border-border/30">
+        <div className="bg-card rounded-lg p-6 border border-border/30">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-[#10b981] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#10b981] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -499,9 +500,9 @@ export function Grupos() {
           <span className="text-xs text-[#10b981]">Em atividade</span>
         </div>
 
-        <div className="bg-card rounded-2xl p-6 border border-border/30">
+        <div className="bg-card rounded-lg p-6 border border-border/30">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-[#ff8c42] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center">
               <UserCheck className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -516,7 +517,7 @@ export function Grupos() {
       </div>
 
       {/* Barra de Filtros */}
-      <div className="bg-card rounded-2xl p-4 border border-border/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div className="bg-card rounded-lg p-4 border border-border/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Busca por Nome do Grupo */}
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -525,7 +526,7 @@ export function Grupos() {
             placeholder="Filtrar por nome do grupo..."
             value={nomeFilter}
             onChange={(e) => setNomeFilter(e.target.value)}
-            className="w-full pl-11 pr-10 py-2.5 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:border-[#ff8c42]/50 transition-colors"
+            className="w-full pl-11 pr-10 py-2.5 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:border-[#ff8c42]/50 transition-colors"
           />
           {nomeFilter && (
             <button
@@ -547,7 +548,7 @@ export function Grupos() {
             placeholder="Filtrar por líder, membro ou criador..."
             value={usuarioFilter}
             onChange={(e) => setUsuarioFilter(e.target.value)}
-            className="w-full pl-11 pr-10 py-2.5 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:border-[#ff8c42]/50 transition-colors"
+            className="w-full pl-11 pr-10 py-2.5 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:border-[#ff8c42]/50 transition-colors"
           />
           {usuarioFilter && (
             <button
@@ -568,7 +569,7 @@ export function Grupos() {
               setNomeFilter("");
               setUsuarioFilter("");
             }}
-            className="px-3 py-2 text-xs text-muted-foreground hover:text-foreground bg-background hover:bg-border/30 border border-border/30 rounded-xl transition-all cursor-pointer whitespace-nowrap"
+            className="px-3 py-2 text-xs text-muted-foreground hover:text-foreground bg-background hover:bg-border/30 border border-border/30 rounded-lg transition-all cursor-pointer whitespace-nowrap"
             title="Redefinir filtros"
           >
             Restaurar padrão
@@ -578,7 +579,7 @@ export function Grupos() {
 
       {/* Alerta de erro de ação (ex: remoção com usuários vinculados) */}
       {actionError && (
-        <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl flex items-center justify-between text-sm text-[#ef4444]">
+        <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{actionError}</span>
@@ -595,7 +596,7 @@ export function Grupos() {
 
       {/* Erro de carregamento */}
       {error && (
-        <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl flex items-center justify-between text-sm text-[#ef4444]">
+        <div className="p-4 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-center justify-between text-sm text-[#ef4444]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -617,7 +618,7 @@ export function Grupos() {
             <h2 className="text-foreground font-semibold text-lg">
               Lista de Grupos de Pesquisa
             </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-border/40 text-muted-foreground font-normal">
+            <span className="text-xs px-2.5 py-0.5 rounded-md bg-border/40 text-muted-foreground font-normal">
               {paginatedData.totalElements}{" "}
               {paginatedData.totalElements === 1 ? "registro" : "registros"}
             </span>
@@ -656,14 +657,13 @@ export function Grupos() {
         }
       />
 
-      {/* Modal / Diálogo para Cadastrar Novo Grupo */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-card rounded-2xl w-full max-w-lg border border-border/40 overflow-hidden">
+          <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
             {/* Modal Header */}
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#ff8c42] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center">
                   <Users className="w-5 h-5 text-white" />
                 </div>
                 <div>
@@ -687,14 +687,14 @@ export function Grupos() {
             {/* Modal Body */}
             <div className="p-6 space-y-4">
               {modalError && (
-                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl flex items-start gap-2.5 text-xs text-[#ef4444]">
+                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{modalError}</span>
                 </div>
               )}
 
               {createdGrupo ? (
-                <div className="p-5 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xl space-y-3">
+                <div className="p-5 bg-[#10b981]/10 border border-[#10b981]/30 rounded-lg space-y-3">
                   <div className="flex items-center gap-2 text-[#10b981] font-semibold text-sm">
                     <CheckCircle2 className="w-5 h-5" />
                     <span>Grupo criado e convite de Líder enviado com sucesso!</span>
@@ -706,7 +706,7 @@ export function Grupos() {
                     <button
                       type="button"
                       onClick={() => setModalOpen(false)}
-                      className="px-4 py-2 bg-[#ff8c42] text-white rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                      className="px-4 py-2 bg-[#ff8c42] text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
                     >
                       Concluir
                     </button>
@@ -725,7 +725,7 @@ export function Grupos() {
                       onChange={(e) => setNome(e.target.value)}
                       placeholder="Ex: Laboratório de Inteligência Artificial"
                       disabled={creating}
-                      className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
+                      className="w-full py-2.5 px-4 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
                     />
                   </div>
 
@@ -742,12 +742,12 @@ export function Grupos() {
                         onChange={(e) => setEmailLider(e.target.value)}
                         placeholder="lider@universidade.edu.br"
                         disabled={creating}
-                        className="w-full py-2.5 pl-10 pr-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
+                        className="w-full py-2.5 pl-10 pr-4 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
                       />
                     </div>
                   </div>
 
-                  <div className="p-3 bg-background rounded-xl border border-border/30 text-xs text-muted-foreground space-y-1">
+                  <div className="p-3 bg-background rounded-lg border border-border/30 text-xs text-muted-foreground space-y-1">
                     <p className="text-foreground font-medium flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-[#ff8c42]" />
                       Convite com perfil de Líder
@@ -762,14 +762,14 @@ export function Grupos() {
                       type="button"
                       onClick={() => setModalOpen(false)}
                       disabled={creating}
-                      className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-xl text-sm transition-colors cursor-pointer"
+                      className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-lg text-sm transition-colors cursor-pointer"
                     >
                       Cancelar
                     </button>
                     <button
                       type="submit"
                       disabled={creating}
-                      className="px-5 py-2.5 bg-[#ff8c42] text-white rounded-xl font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                      className="px-5 py-2.5 bg-[#ff8c42] text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       {creating ? (
                         <>
@@ -793,10 +793,10 @@ export function Grupos() {
 
       {editModalOpen && editingGrupo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-card rounded-2xl w-full max-w-lg border border-border/40 overflow-hidden">
+          <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#ff8c42] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-[#ff8c42] flex items-center justify-center">
                   <Pencil className="w-5 h-5 text-white" />
                 </div>
                 <div>
@@ -815,7 +815,7 @@ export function Grupos() {
 
             <div className="p-6 space-y-4">
               {editError && (
-                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl flex items-start gap-2.5 text-xs text-[#ef4444]">
+                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{editError}</span>
                 </div>
@@ -832,11 +832,11 @@ export function Grupos() {
                     value={editNome}
                     onChange={(e) => setEditNome(e.target.value)}
                     disabled={updating}
-                    className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
+                    className="w-full py-2.5 px-4 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
                   />
                 </div>
 
-                <div className="flex items-center gap-3 p-3 bg-background rounded-xl border border-border/30">
+                <div className="flex items-center gap-3 p-3 bg-background rounded-lg border border-border/30">
                   <input
                     type="checkbox"
                     id="editIsAtivo"
@@ -855,14 +855,14 @@ export function Grupos() {
                     type="button"
                     onClick={() => setEditModalOpen(false)}
                     disabled={updating}
-                    className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-xl text-sm transition-colors cursor-pointer"
+                    className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-lg text-sm transition-colors cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={updating}
-                    className="px-5 py-2.5 bg-[#ff8c42] text-white rounded-xl font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 bg-[#ff8c42] text-white rounded-lg font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {updating ? (
                       <>
@@ -882,15 +882,15 @@ export function Grupos() {
 
       {liderModalOpen && selectedGrupoLider && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-card rounded-2xl w-full max-w-lg border border-border/40 overflow-hidden">
+          <div className="bg-card rounded-lg w-full max-w-lg border border-border/40 overflow-hidden">
             <div className="p-6 border-b border-border/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#ff8c42] flex items-center justify-center">
-                  <UserPlus className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+                  <Send className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <div>
-                  <h3 className="text-foreground font-semibold text-lg">Cadastrar Líder</h3>
-                  <p className="text-muted-foreground text-xs">Vincular líder ao grupo: {selectedGrupoLider.nome}</p>
+                  <h3 className="text-foreground font-semibold text-lg">Convidar Líder</h3>
+                  <p className="text-muted-foreground text-xs">Grupo: {selectedGrupoLider.nome}</p>
                 </div>
               </div>
               <button
@@ -904,88 +904,53 @@ export function Grupos() {
 
             <div className="p-6 space-y-4">
               {liderError && (
-                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl flex items-start gap-2.5 text-xs text-[#ef4444]">
+                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#ef4444]">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{liderError}</span>
                 </div>
               )}
 
-              <form onSubmit={handleCadastrarLider} className="space-y-4">
-                <div>
-                  <label className="block text-sm text-muted-foreground mb-1.5 font-normal">
-                    Nome Completo <span className="text-[#ff8c42]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={liderNome}
-                    onChange={(e) => setLiderNome(e.target.value)}
-                    placeholder="Ex: Dr. Carlos Silva"
-                    disabled={cadastrandoLider}
-                    className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
-                  />
+              {liderSucesso && (
+                <div className="p-3 bg-[#10b981]/10 border border-[#10b981]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#10b981]">
+                  <UserCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{liderSucesso}</span>
                 </div>
+              )}
+
+              <form onSubmit={handleConvidarLider} className="space-y-4">
+                <p className="text-xs text-muted-foreground">
+                  Informe o e-mail de um usuário já cadastrado no sistema. Ele receberá um convite com o perfil de
+                  Líder e passará a liderar o grupo ao aceitá-lo.
+                </p>
 
                 <div>
                   <label className="block text-sm text-muted-foreground mb-1.5 font-normal">
-                    E-mail <span className="text-[#ff8c42]">*</span>
+                    E-mail do líder <span className="text-primary">*</span>
                   </label>
                   <input
                     type="email"
                     required
                     value={liderEmail}
                     onChange={(e) => setLiderEmail(e.target.value)}
-                    placeholder="carlos.silva@universidade.edu.br"
-                    disabled={cadastrandoLider}
-                    className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
+                    placeholder="lider@universidade.edu.br"
+                    disabled={convidandoLider}
+                    className="w-full py-2.5 px-4 bg-background rounded-lg border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/60 transition-colors text-sm"
                   />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm text-muted-foreground mb-1.5 font-normal">
-                      Telefone <span className="text-[#ff8c42]">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={liderTelefone}
-                      onChange={(e) => setLiderTelefone(e.target.value)}
-                      placeholder="(11) 98765-4321"
-                      disabled={cadastrandoLider}
-                      className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-muted-foreground mb-1.5 font-normal">
-                      Titulação <span className="text-[#ff8c42]">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={liderTitulo}
-                      onChange={(e) => setLiderTitulo(e.target.value)}
-                      placeholder="Ex: Doutor, Mestre"
-                      disabled={cadastrandoLider}
-                      className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
-                    />
-                  </div>
                 </div>
 
                 <div>
                   <label className="block text-sm text-muted-foreground mb-1.5 font-normal">
-                    Senha Provisória <span className="text-[#ff8c42]">*</span>
+                    Validade do convite (dias) <span className="text-primary">*</span>
                   </label>
                   <input
-                    type="password"
+                    type="number"
                     required
-                    minLength={6}
-                    value={liderSenha}
-                    onChange={(e) => setLiderSenha(e.target.value)}
-                    placeholder="Mínimo 6 caracteres"
-                    disabled={cadastrandoLider}
-                    className="w-full py-2.5 px-4 bg-background rounded-xl border border-border/30 text-foreground placeholder-muted-foreground focus:outline-none focus:border-[#ff8c42]/60 transition-colors text-sm"
+                    min={1}
+                    max={30}
+                    value={liderDiasValidade}
+                    onChange={(e) => setLiderDiasValidade(Number(e.target.value))}
+                    disabled={convidandoLider}
+                    className="w-full py-2.5 px-4 bg-background rounded-lg border border-border/30 text-foreground focus:outline-none focus:border-primary/60 transition-colors text-sm"
                   />
                 </div>
 
@@ -993,25 +958,25 @@ export function Grupos() {
                   <button
                     type="button"
                     onClick={() => setLiderModalOpen(false)}
-                    disabled={cadastrandoLider}
-                    className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-xl text-sm transition-colors cursor-pointer"
+                    disabled={convidandoLider}
+                    className="px-4 py-2.5 bg-background hover:bg-border/20 border border-border/40 text-muted-foreground hover:text-foreground rounded-lg text-sm transition-colors cursor-pointer"
                   >
-                    Cancelar
+                    {liderSucesso ? "Fechar" : "Cancelar"}
                   </button>
                   <button
                     type="submit"
-                    disabled={cadastrandoLider}
-                    className="px-5 py-2.5 bg-[#ff8c42] text-white rounded-xl font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                    disabled={convidandoLider}
+                    className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold text-sm transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
-                    {cadastrandoLider ? (
+                    {convidandoLider ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Cadastrando...</span>
+                        <span>Enviando...</span>
                       </>
                     ) : (
                       <>
-                        <UserPlus className="w-4 h-4" />
-                        <span>Cadastrar Líder</span>
+                        <Send className="w-4 h-4" />
+                        <span>Enviar Convite</span>
                       </>
                     )}
                   </button>
